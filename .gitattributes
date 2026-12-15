@@ -1,1 +1,1 @@
-src-tauri/src/catalog/catalog.json -text
+config-private.toml filter=git-crypt diff=git-crypt

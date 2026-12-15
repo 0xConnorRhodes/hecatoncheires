@@ -1,0 +1,93 @@
+# Hecatoncheires declared configuration.
+#
+# This file is the source of truth for the settings below and is
+# meant to be version controlled: deploy it with the app (in the app
+# config directory, or a directory named by the
+# HECATONCHEIRES_CONFIG_DIR environment variable) and a new machine
+# gets the same setup. Private values live in config-private.toml,
+# never here. Where a value is also set in the app's stored settings,
+# this file wins.
+
+# Default transcription model and dictation language.
+# model = ""
+language = "en"
+
+# Shortcut bindings by id, overlaid on the stored bindings.
+[shortcuts]
+# agent_command = "ctrl+shift+a"
+
+# Microphone priority: an ordered list of name patterns, highest
+# priority first. A pattern matches a device when the device name
+# contains it, case-insensitively. At the start of every recording
+# the highest-priority pattern with a present device wins; when no
+# pattern matches, the system default input device is used. A
+# connected Bluetooth microphone at the top of the list is therefore
+# preferred while it is present, and the built-in microphone takes
+# over again when it disconnects.
+[microphones]
+priority = ["Bluetooth", "Built-in"]
+
+# Media auto-pause: while a recording runs, pause media that is
+# currently playing, and resume it when the recording ends. Media
+# the user paused themselves is never resumed.
+[media]
+auto_pause = true
+
+# Deterministic word replacements. Each rule replaces any of its
+# variants with the correct term verbatim. Matching is whole-word,
+# case-insensitive, and the variant text is matched literally.
+# Replacements run on the raw transcript first, before any optional
+# language-model post-processing.
+[[replacements]]
+correct = "Verkada"
+variants = [
+    "verkata",
+    "virkata",
+    "rikata",
+    "forkata",
+    "birkata",
+    "bricata",
+    "ricotta",
+    "furcotta",
+    "furkata",
+    "vercata",
+    "vircata",
+    "workata",
+    "furcata",
+    "vikata",
+    "vicata",
+    "VRCata",
+    "vercotta",
+]
+
+[[replacements]]
+correct = "Vercel"
+variants = ["Vercell"]
+
+[[replacements]]
+correct = "TX-Ramp"
+variants = ["TexRamp", "TextRamp"]
+
+[[replacements]]
+correct = "dired"
+variants = ["DeerEd", "DRED"]
+
+[[replacements]]
+correct = "TUI"
+variants = ["2E"]
+
+[[replacements]]
+correct = "eshell"
+variants = ["Eshelle"]
+
+[[replacements]]
+correct = "opp"
+variants = ["op"]
+
+[[replacements]]
+correct = "want to"
+variants = ["wanna"]
+
+[[replacements]]
+correct = "Genetec"
+variants = ["Genitech"]

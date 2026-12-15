@@ -18,6 +18,40 @@ fits.
 
 ---
 
+## Declared configuration (this fork)
+
+Settings for this fork are declared in two TOML files in the app
+config directory (or in the directory named by the
+`HECATONCHEIRES_CONFIG_DIR` environment variable, so a deployment
+can point the app at a checkout):
+
+- `config.toml` holds every non-private setting: shortcuts,
+  microphone priority, deterministic word replacements, media
+  auto-pause, the agent command shortcut, and model and language
+  defaults. It is the source of truth for those settings and is
+  meant to be version controlled. The `config.toml` in this repo
+  root is the reference deployment file. Where a value is also set
+  in the app's stored settings, `config.toml` wins; with no
+  `config.toml`, stored settings load unchanged.
+- `config-private.toml` holds private values only: the agent
+  endpoint URL and its auth token. `config-private.example.toml`
+  is the template.
+
+`config-private.toml` is committed encrypted with
+[git-crypt](https://github.com/AGWA/git-crypt). After cloning,
+unlock it with the shared key before running the app:
+
+```bash
+git-crypt unlock /path/to/the/shared/key
+```
+
+Without the key the file stays encrypted and the agent command
+stays unconfigured; everything else works. Never commit a
+plaintext private value.
+
+---
+
+
 # Handy
 
 [![Discord](https://img.shields.io/badge/Discord-%235865F2.svg?style=for-the-badge&logo=discord&logoColor=white)](https://discord.com/invite/WVBeWsNXK4)
@@ -28,7 +62,7 @@ Handy is a cross-platform desktop application that provides simple, privacy-focu
 
 ## Why Handy?
 
-Handy was created to fill the gap for a truly open source, extensible speech-to-text tool. As stated on [handy.computer](https://handy.computer):
+Handy was created to fill the gap for a truly open source, extensible speech-to-text tool. As stated by the upstream project:
 
 - **Free**: Accessibility tooling belongs in everyone's hands, not behind a paywall
 - **Open Source**: Together we can build further. Extend Handy for yourself and contribute to something bigger
@@ -54,7 +88,7 @@ The process is entirely local:
 
 ### Installation
 
-1. Download the latest release from the [releases page](https://github.com/cjpais/Handy/releases) or the [website](https://handy.computer)
+1. Download the latest release from the [releases page](https://github.com/cjpais/Handy/releases)
    - **macOS**: Also available via [Homebrew cask](https://formulae.brew.sh/cask/handy): `brew install --cask handy`
    - **Windows**: Also available via [winget](https://github.com/microsoft/winget-pkgs): `winget install cjpais.Handy` \
      **Note:** The Homebrew cask and winget package are not maintained by the Handy developers.
@@ -376,10 +410,6 @@ Download the models you want from below
 
 **Whisper Models (single .bin files):**
 
-- Small (487 MB): `https://blob.handy.computer/ggml-small.bin`
-- Medium (492 MB): `https://blob.handy.computer/whisper-medium-q4_1.bin`
-- Turbo (1600 MB): `https://blob.handy.computer/ggml-large-v3-turbo.bin`
-- Large (1100 MB): `https://blob.handy.computer/ggml-large-v3-q5_0.bin`
 
 **Parakeet Unified EN 0.6B (single `.gguf` file, recommended):**
 
@@ -537,14 +567,13 @@ Adjust the executable path if needed. This override only applies to apps launche
 2. **Fork the repository** and create a feature branch
 3. **Test thoroughly** on your target platform
 4. **Submit a pull request** with clear description of changes
-5. **Join the discussion** - reach out at [contact@handy.computer](mailto:contact@handy.computer)
+5. **Join the discussion** - open an issue or a discussion on GitHub
 
 The goal is to create both a useful tool and a foundation for others to build upon—a well-patterned, simple codebase that serves the community.
 
 ## Related Projects
 
 - **[Handy CLI](https://github.com/cjpais/handy-cli)** - The original Python command-line version
-- **[handy.computer](https://handy.computer)** - Project website with demos and documentation
 
 ## License
 

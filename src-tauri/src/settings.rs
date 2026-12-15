@@ -572,6 +572,18 @@ pub struct AppSettings {
     /// `overlay_position` (position `none` → style `None`).
     #[serde(default = "default_overlay_style")]
     pub overlay_style: OverlayStyle,
+    /// Microphone name patterns in priority order, highest first.
+    /// Declared in config.toml ([microphones] priority); see the
+    /// declared_config module.
+    #[serde(default)]
+    pub microphone_priority: Vec<String>,
+    /// Deterministic word replacement rules declared in config.toml.
+    #[serde(default)]
+    pub word_replacements: Vec<crate::declared_config::ReplacementRule>,
+    /// Pause playing media while recording, from config.toml
+    /// ([media] auto_pause).
+    #[serde(default)]
+    pub media_auto_pause: bool,
 }
 
 fn default_model() -> String {
@@ -1076,6 +1088,9 @@ pub fn get_default_settings() -> AppSettings {
         language_detection: LanguageDetectionMode::default(),
         language_detection_window_secs: default_language_detection_window_secs(),
         overlay_style: default_overlay_style(),
+        microphone_priority: Vec::new(),
+        word_replacements: Vec::new(),
+        media_auto_pause: false,
     }
 }
 
@@ -1127,6 +1142,13 @@ pub fn load_or_create_app_settings(app: &AppHandle) -> AppSettings {
     settings
 }
 
+/// The directory the declared config files (config.toml and
+/// config-private.toml) live in for this app install.
+pub fn declared_config_dir(app: &AppHandle) -> std::path::PathBuf {
+    let base = crate::portable::app_data_dir(app).unwrap_or_default();
+    crate::declared_config::config_dir(&base)
+}
+
 pub fn get_settings(app: &AppHandle) -> AppSettings {
     let store = app
         .store(crate::portable::store_path(SETTINGS_STORE_PATH))
@@ -1170,6 +1192,16 @@ pub fn get_settings(app: &AppHandle) -> AppSettings {
 
     if ensure_post_process_defaults(&mut settings) {
         store.set("settings", serde_json::to_value(&settings).unwrap());
+    }
+
+    // Declared config wins: where config.toml sets a value it
+    // overlays the stored settings. No config.toml, no change (the
+    // migration path for existing installs).
+    let declared_dir = declared_config_dir(app);
+    match crate::declared_config::load_declared(&declared_dir) {
+        Ok(Some(declared)) => crate::declared_config::apply_declared(&declared, &mut settings),
+        Ok(None) => {}
+        Err(e) => warn!("{e}"),
     }
 
     settings
@@ -1490,6 +1522,21 @@ pub fn write_settings(app: &AppHandle, settings: AppSettings) {
         .expect("Failed to initialize store");
 
     store.set("settings", serde_json::to_value(&settings).unwrap());
+
+    // When a declared config.toml is in use, reflect settings edits
+    // back into it so the version-controlled file stays the source
+    // of truth.
+    let declared_dir = declared_config_dir(app);
+    if declared_dir
+        .join(crate::declared_config::DECLARED_CONFIG_FILE)
+        .exists()
+    {
+        if let Err(e) =
+            crate::declared_config::write_declared_from_settings(&declared_dir, &settings)
+        {
+            warn!("{e}");
+        }
+    }
 }
 
 pub fn get_bindings(app: &AppHandle) -> HashMap<String, ShortcutBinding> {

@@ -2524,6 +2524,7 @@ dependencies = [
  "tauri-specta",
  "tempfile",
  "tokio",
+ "toml 0.8.2",
  "transcribe-cpp",
  "webkit2gtk-sys",
  "webview2-com",

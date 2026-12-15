@@ -1,0 +1,14 @@
+# Example private configuration. Copy this file to
+# config-private.toml in the app config directory and fill in your
+# own values. config-private.toml holds private values only and is
+# committed to the repo encrypted with git-crypt, never in
+# plaintext. The values below are placeholders.
+
+[agent]
+# Endpoint the agent voice command text is sent to as an HTTP POST
+# of JSON: {"text": "...", "source": "agent-voice-command"}.
+endpoint_url = "https://example.invalid/agent-command"
+
+# Bearer token sent with the agent command request, when the
+# endpoint needs one. Leave empty when it does not.
+auth_token = "placeholder-token"
