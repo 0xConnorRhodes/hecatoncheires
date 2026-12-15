@@ -1,3 +1,23 @@
+# Hecatoncheires
+
+**This project is a fork of [Handy](https://github.com/cjpais/Handy).**
+It builds on Handy, the free, open source, extensible speech-to-text
+application, and adds declared TOML configuration, microphone
+priority, deterministic word replacements, an agent voice command
+shortcut, and media auto-pause. Upstream attribution and the MIT
+license are kept intact; see the Handy section below.
+
+## About the name
+
+The Hecatoncheires are the hundred-handed ones of Greek mythology:
+the giants Briareos, Cottus, and Gyges, each with a hundred hands
+and fifty heads. A dictation tool that reaches for the right
+microphone, fixes the words you always fix, pauses your music, and
+hands a finished command to your agent has a lot of hands. The name
+fits.
+
+---
+
 # Handy
 
 [![Discord](https://img.shields.io/badge/Discord-%235865F2.svg?style=for-the-badge&logo=discord&logoColor=white)](https://discord.com/invite/WVBeWsNXK4)
