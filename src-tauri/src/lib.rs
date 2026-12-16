@@ -22,6 +22,7 @@ mod notices;
 mod overlay;
 mod paste_tx;
 pub mod portable;
+pub mod mic_priority;
 pub mod replacements;
 #[cfg(target_os = "linux")]
 mod primary_selection;

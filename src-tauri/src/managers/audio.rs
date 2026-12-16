@@ -699,6 +699,14 @@ impl AudioRecordingManager {
         let desired = self.desired_microphone(settings);
         let (device_name, selected_microphone) = match desired {
             DesiredMicrophone::Default => {
+                // No manual selection: the declared priority list
+                // picks the microphone when it matches a present
+                // device. The Settings selector (and the clamshell
+                // selection) stay manual overrides; priority applies
+                // only while the selector is on Default.
+                if let Some(resolution) = self.resolve_priority_microphone(settings) {
+                    return resolution;
+                }
                 debug!("device resolve: no mic configured -> system default");
                 return MicrophoneResolution {
                     device: None,
@@ -759,6 +767,71 @@ impl AudioRecordingManager {
             from_cache: false,
             unavailable_selected_microphone,
         }
+    }
+
+
+    /// Resolve the declared microphone priority list against the
+    /// currently present input devices. Enumerates fresh on every
+    /// call: recordings re-evaluate the list each time they start,
+    /// so a device that disappeared is never picked twice, and a
+    /// higher-priority device that appeared takes over. Returns
+    /// `None` when the list is empty, enumeration fails, or no
+    /// pattern matches a present device (the caller then uses the
+    /// system default).
+    fn resolve_priority_microphone(
+        &self,
+        settings: &AppSettings,
+    ) -> Option<MicrophoneResolution> {
+        if settings.microphone_priority.is_empty() {
+            return None;
+        }
+        let devices = handy_recorder::list_input_devices().ok()?;
+        let names: Vec<String> = devices.iter().map(|d| d.name.clone()).collect();
+        let picked = crate::mic_priority::select_by_priority(
+            &names,
+            &settings.microphone_priority,
+        )?;
+        let device = devices.into_iter().find(|d| d.name == picked)?.id;
+        debug!("device resolve: priority list picked {}", picked);
+        *self.cached_device.lock().unwrap() = Some((picked, device.clone()));
+        Some(MicrophoneResolution {
+            device: Some(device),
+            from_cache: false,
+            unavailable_selected_microphone: None,
+        })
+    }
+
+    /// Whether an already-open stream sits on a different device
+    /// than the declared priority list now picks (a higher-priority
+    /// microphone connected, or the picked one disconnected without
+    /// failing the recorder). Only meaningful with no manual or
+    /// clamshell selection and a non-empty priority list; in every
+    /// other configuration the open stream is left alone.
+    fn priority_reopen_needed(&self, settings: &AppSettings) -> bool {
+        if settings.microphone_priority.is_empty() {
+            return false;
+        }
+        if !matches!(self.desired_microphone(settings), DesiredMicrophone::Default) {
+            return false;
+        }
+        let picked = match handy_recorder::list_input_devices() {
+            Ok(devices) => {
+                let names: Vec<String> =
+                    devices.into_iter().map(|d| d.name).collect();
+                crate::mic_priority::select_by_priority(
+                    &names,
+                    &settings.microphone_priority,
+                )
+            }
+            Err(_) => return false,
+        };
+        let cached_name = self
+            .cached_device
+            .lock()
+            .unwrap()
+            .as_ref()
+            .map(|(name, _)| name.clone());
+        picked != cached_name
     }
 
     /// Keep persisted settings and the UI aligned with a successful runtime
@@ -913,7 +986,16 @@ impl AudioRecordingManager {
                 .as_ref()
                 .is_none_or(OpenMicrophone::needs_reopen);
 
-            if !needs_reopen {
+            // The declared microphone priority list is re-evaluated
+            // at the start of every recording: a healthy stream on
+            // the wrong device (a higher-priority microphone has
+            // connected, or the picked one has disconnected) is
+            // reopened on the current pick, exactly like a failed
+            // one. With no priority list configured this is the
+            // cheap aliveness check alone.
+            let priority_reopen = !needs_reopen
+                && self.priority_reopen_needed(&get_settings(&self.app_handle));
+            if !needs_reopen && !priority_reopen {
                 // trace, not debug: with the aliveness check in
                 // try_start_recording this now fires on every keypress in
                 // always-on mode.
@@ -921,7 +1003,11 @@ impl AudioRecordingManager {
                 return Ok(());
             }
 
-            warn!("Microphone stream failed; reopening");
+            if priority_reopen {
+                warn!("Microphone priority pick changed; reopening");
+            } else {
+                warn!("Microphone stream failed; reopening");
+            }
 
             // Torn down inline rather than via stop_microphone_stream(), which
             // takes the `is_open` lock we are already holding.

@@ -463,6 +463,15 @@
       "volume": {
         "title": "Volume",
         "description": "Adjust the volume of audio feedback sounds"
+      },
+      "microphonePriority": {
+        "title": "Microphone Priority",
+        "description": "Device name patterns in priority order. At the start of every recording, the first pattern matching a connected microphone wins; if none match, the system default is used. Applies while the microphone selector above is set to Default.",
+        "placeholder": "Name pattern...",
+        "add": "Add",
+        "remove": "Remove {{pattern}}",
+        "moveUp": "Move {{pattern}} up",
+        "moveDown": "Move {{pattern}} down"
       }
     },
     "advanced": {

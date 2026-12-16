@@ -1176,7 +1176,23 @@ language_detection_window_secs?: number;
  * not gated on this — that follows model capability. Migrated from the old
  * `overlay_position` (position `none` → style `None`).
  */
-overlay_style?: OverlayStyle }
+overlay_style?: OverlayStyle; 
+/**
+ * Microphone name patterns in priority order, highest first.
+ * Declared in config.toml ([microphones] priority); see the
+ * declared_config module.
+ */
+microphone_priority?: string[]; 
+/**
+ * Deterministic word replacement rules declared in config.toml.
+ */
+word_replacements?: ReplacementRule[]; 
+/**
+ * Pause playing media while recording, from config.toml
+ * ([media] auto_pause).
+ */
+media_auto_pause?: boolean }
+export type ReplacementRule = { correct: string; variants: string[] }
 export type AudioDevice = { index: string; name: string; is_default: boolean }
 export type AutoSubmitKey = "enter" | "ctrl_enter" | "cmd_enter"
 export type AutoUnavailableReason = 
