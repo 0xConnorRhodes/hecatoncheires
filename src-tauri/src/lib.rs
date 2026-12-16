@@ -23,6 +23,7 @@ mod overlay;
 mod paste_tx;
 pub mod portable;
 pub mod agent_command;
+pub mod media_pause;
 pub mod mic_priority;
 pub mod replacements;
 #[cfg(target_os = "linux")]

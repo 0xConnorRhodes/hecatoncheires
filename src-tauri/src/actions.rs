@@ -642,6 +642,12 @@ impl ShortcutAction for TranscribeAction {
         let recording_start_time = Instant::now();
         match rm.try_start_recording(&binding_id, vad_policy) {
             Ok(readiness) => {
+                // Pause playing media for the duration of the
+                // recording when the declared config asks for it;
+                // the session remembers whether it paused, so stop
+                // and cancel only ever resume our own pause.
+                crate::media_pause::MEDIA_PAUSE
+                    .on_recording_start(settings.media_auto_pause);
                 debug!(
                     "Recording request accepted in {:?}; waiting for first microphone samples",
                     recording_start_time.elapsed()
@@ -720,6 +726,9 @@ impl ShortcutAction for TranscribeAction {
     }
 
     fn stop(&self, app: &AppHandle, binding_id: &str, _shortcut_str: &str) {
+        // The recording is ending: resume media this recording paused.
+        crate::media_pause::MEDIA_PAUSE.on_recording_end();
+
         // Prevent a slow microphone from emitting a ready event or start chime
         // after the user has already requested stop.
         app.state::<Arc<AudioRecordingManager>>()

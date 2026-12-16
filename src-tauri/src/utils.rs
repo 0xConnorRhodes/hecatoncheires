@@ -229,6 +229,10 @@ pub fn cancel_current_operation(app: &AppHandle) {
     let recording_was_active = audio_manager.is_recording();
     audio_manager.cancel_recording();
 
+    // Resume media the cancelled recording paused (a no-op when it
+    // paused nothing).
+    crate::media_pause::MEDIA_PAUSE.on_recording_end();
+
     // Abandon any live streaming transcription, and stop a transcription
     // already in progress
     let tm = app.state::<Arc<TranscriptionManager>>();
