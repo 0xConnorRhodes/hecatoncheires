@@ -461,7 +461,10 @@ pub(crate) async fn process_transcription_output(
     post_process: bool,
 ) -> ProcessedTranscription {
     let settings = get_settings(app);
-    let mut final_text = transcription.to_string();
+    // Deterministic word replacements run on the raw transcript
+    // first, before any language-model post-processing.
+    let mut final_text =
+        crate::replacements::apply_word_replacements(transcription, &settings.word_replacements);
     let mut post_processed_text: Option<String> = None;
     let mut post_process_prompt: Option<String> = None;
     let mut post_process_failed = false;
