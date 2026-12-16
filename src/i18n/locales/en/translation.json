@@ -727,7 +727,8 @@
       "showMore": "Show more",
       "showLess": "Show less",
       "dropTitle": "Drop to transcribe",
-      "dropDescription": "It'll show up in History."
+      "dropDescription": "It'll show up in History.",
+      "agentCommand": "Agent command"
     },
     "debug": {
       "title": "Debug",
@@ -909,6 +910,20 @@
           "details": "Handy's local speech-to-text is built on transcribe.cpp and ggml. Thanks to the amazing work by Georgi Gerganov and contributors."
         }
       }
+    },
+    "agentCommand": {
+      "title": "Agent Command",
+      "endpoint": {
+        "title": "Agent Endpoint URL",
+        "description": "Where agent voice commands are sent as an HTTP POST of JSON. Stored in the private config file, not the app settings.",
+        "placeholder": "https://example.invalid/agent-command"
+      },
+      "token": {
+        "title": "Agent Auth Token",
+        "description": "Bearer token sent with agent commands, when the endpoint needs one. Stored in the private config file.",
+        "placeholder": "Optional"
+      },
+      "save": "Save"
     }
   },
   "footer": {
@@ -968,7 +983,11 @@
     "filePostProcessFailedTitle": "Transcribed Without Post-Processing",
     "filePostProcessFailed": "Post Process didn't finish, so the transcript was saved as is.",
     "fileTranscriptionFailedTitle": "File Transcription Failed",
-    "transcriptionFailedTitle": "Transcription Failed"
+    "transcriptionFailedTitle": "Transcription Failed",
+    "agentCommandNotConfiguredTitle": "No Agent Endpoint Set",
+    "agentCommandNotConfigured": "Set an agent endpoint URL in Settings > Agent Command. The transcript was saved to history.",
+    "agentCommandFailedTitle": "Agent Command Failed",
+    "agentCommandFailed": "The agent endpoint could not be reached or refused the command. The transcript was saved to history."
   },
   "notices": {
     "errorOne": "{{n}} error",

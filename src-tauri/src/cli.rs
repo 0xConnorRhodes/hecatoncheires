@@ -27,6 +27,13 @@ pub struct CliArgs {
     #[arg(long)]
     pub cancel: bool,
 
+    /// Toggle an agent voice command on/off (sent to the running
+    /// instance, or starts recording once Handy has launched). The
+    /// transcript is sent to the configured agent endpoint instead of
+    /// being typed.
+    #[arg(long)]
+    pub toggle_agent_command: bool,
+
     /// Enable debug mode with verbose logging
     #[arg(long)]
     pub debug: bool,

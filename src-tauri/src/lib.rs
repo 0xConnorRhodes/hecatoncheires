@@ -22,6 +22,7 @@ mod notices;
 mod overlay;
 mod paste_tx;
 pub mod portable;
+pub mod agent_command;
 pub mod mic_priority;
 pub mod replacements;
 #[cfg(target_os = "linux")]
@@ -769,6 +770,8 @@ pub fn run(cli_args: CliArgs) {
             commands::get_app_dir_path,
             commands::get_app_settings,
             commands::get_default_settings,
+            commands::get_agent_command_config,
+            commands::set_agent_command_config,
             commands::get_log_dir_path,
             commands::set_log_level,
             commands::open_recordings_folder,
@@ -921,6 +924,8 @@ pub fn run(cli_args: CliArgs) {
                 signal_handle::send_transcription_input(app, "transcribe", "CLI");
             } else if args.iter().any(|a| a == "--toggle-post-process") {
                 signal_handle::send_transcription_input(app, "transcribe_with_post_process", "CLI");
+            } else if args.iter().any(|a| a == "--toggle-agent-command") {
+                signal_handle::send_transcription_input(app, "agent_command", "CLI");
             } else if args.iter().any(|a| a == "--cancel") {
                 crate::utils::cancel_current_operation(app);
             } else {
@@ -1152,6 +1157,12 @@ pub fn run(cli_args: CliArgs) {
                 signal_handle::send_transcription_input(
                     &app_handle,
                     "transcribe_with_post_process",
+                    "CLI",
+                );
+            } else if cli_args.toggle_agent_command {
+                signal_handle::send_transcription_input(
+                    &app_handle,
+                    "agent_command",
                     "CLI",
                 );
             }

@@ -58,6 +58,14 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
     title: "errors.filePostProcessFailedTitle",
     explanation: (t) => t("errors.filePostProcessFailed"),
   },
+  AgentCommandNotConfigured: {
+    title: "errors.agentCommandNotConfiguredTitle",
+    explanation: (t) => t("errors.agentCommandNotConfigured"),
+  },
+  AgentCommandFailed: {
+    title: "errors.agentCommandFailedTitle",
+    explanation: (t) => t("errors.agentCommandFailed"),
+  },
 };
 
 export const noticeDisplay = (code: NoticeCode) => NOTICE_DISPLAY[code];

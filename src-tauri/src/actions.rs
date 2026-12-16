@@ -134,6 +134,10 @@ pub trait ShortcutAction: Send + Sync {
 // Transcribe Action
 struct TranscribeAction {
     post_process: bool,
+    /// An agent command recording: its transcript is sent to the
+    /// configured agent endpoint instead of being pasted, with no
+    /// LLM post-processing.
+    agent_command: bool,
 }
 
 /// Field name for structured output JSON schema
@@ -455,6 +459,21 @@ pub(crate) struct ProcessedTranscription {
     pub post_process_failed: bool,
 }
 
+/// Deliver a finished agent command: load the private declared
+/// config and POST the text to its agent endpoint.
+async fn deliver_agent_command(
+    app: &AppHandle,
+    text: &str,
+) -> Result<(), crate::agent_command::AgentCommandError> {
+    let private = crate::declared_config::load_private(
+        &crate::settings::declared_config_dir(app),
+    )
+    .ok()
+    .flatten()
+    .unwrap_or_default();
+    crate::agent_command::send_agent_command(&private, text).await
+}
+
 pub(crate) async fn process_transcription_output(
     app: &AppHandle,
     transcription: &str,
@@ -740,6 +759,7 @@ impl ShortcutAction for TranscribeAction {
 
         let binding_id = binding_id.to_string(); // Clone binding_id for the async task
         let post_process = self.post_process;
+        let agent_command = self.agent_command;
         let cancel_generation = rm.cancel_generation();
 
         tauri::async_runtime::spawn(async move {
@@ -869,11 +889,78 @@ impl ShortcutAction for TranscribeAction {
                                     processed.post_processed_text.clone(),
                                     processed.post_process_prompt.clone(),
                                     language,
+                                    agent_command,
                                 ) {
                                     error!("Failed to save history entry: {}", err);
                                 }
                             }
 
+                            if agent_command {
+                                // Agent commands are sent, not pasted:
+                                // no paste hook and no typing. History
+                                // above already holds the transcript,
+                                // marked as an agent command; delivery
+                                // failures surface as notices.
+                                if processed.final_text.is_empty() {
+                                    finish_without_text(
+                                        &ah,
+                                        input_silent,
+                                        sample_count,
+                                        stop_time,
+                                    );
+                                } else {
+                                    match complete_unless_cancelled(
+                                        deliver_agent_command(&ah, &processed.final_text),
+                                        || rm.was_cancelled_since(cancel_generation),
+                                    )
+                                    .await
+                                    {
+                                        Some(Ok(())) => {
+                                            notices::clear(
+                                                &ah,
+                                                NoticeSource::Dictation,
+                                            );
+                                            utils::hide_recording_overlay(&ah);
+                                            set_tray_state(&ah, TrayIconState::Idle);
+                                            emit_transcription_complete(
+                                                &ah,
+                                                TranscriptionOutcome::Typed,
+                                                sample_count,
+                                                stop_time,
+                                            );
+                                        }
+                                        Some(Err(err)) => {
+                                            let code = if matches!(
+                                                err,
+                                                crate::agent_command::AgentCommandError::NotConfigured
+                                            ) {
+                                                NoticeCode::AgentCommandNotConfigured
+                                            } else {
+                                                NoticeCode::AgentCommandFailed
+                                            };
+                                            notices::raise(
+                                                &ah,
+                                                Notice::new(code, NoticeSource::Dictation)
+                                                    .with_detail(err.to_string()),
+                                            );
+                                            set_tray_state(&ah, TrayIconState::Idle);
+                                            emit_transcription_complete(
+                                                &ah,
+                                                TranscriptionOutcome::Failed,
+                                                sample_count,
+                                                stop_time,
+                                            );
+                                        }
+                                        None => {
+                                            debug!(
+                                                "Agent command cancelled during delivery"
+                                            );
+                                            utils::hide_recording_overlay(&ah);
+                                            set_tray_state(&ah, TrayIconState::Idle);
+                                        }
+                                    }
+                                }
+                            } else {
                             // The user's hook only changes what gets pasted;
                             // history above keeps the text as produced.
                             let Some(final_text) = complete_unless_cancelled(
@@ -992,6 +1079,7 @@ impl ShortcutAction for TranscribeAction {
                                     });
                             }
                         }
+                        }
                         Err(err) => {
                             if rm.was_cancelled_since(cancel_generation) {
                                 debug!(
@@ -1020,6 +1108,7 @@ impl ShortcutAction for TranscribeAction {
                                     None,
                                     None,
                                     None,
+                                    agent_command,
                                 ) {
                                     error!("Failed to save failed history entry: {}", save_err);
                                 }
@@ -1096,11 +1185,22 @@ pub static ACTION_MAP: Lazy<HashMap<String, Arc<dyn ShortcutAction>>> = Lazy::ne
         "transcribe".to_string(),
         Arc::new(TranscribeAction {
             post_process: false,
+            agent_command: false,
         }) as Arc<dyn ShortcutAction>,
     );
     map.insert(
         "transcribe_with_post_process".to_string(),
-        Arc::new(TranscribeAction { post_process: true }) as Arc<dyn ShortcutAction>,
+        Arc::new(TranscribeAction {
+            post_process: true,
+            agent_command: false,
+        }) as Arc<dyn ShortcutAction>,
+    );
+    map.insert(
+        "agent_command".to_string(),
+        Arc::new(TranscribeAction {
+            post_process: false,
+            agent_command: true,
+        }) as Arc<dyn ShortcutAction>,
     );
     map.insert(
         "cancel".to_string(),

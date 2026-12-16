@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { type } from "@tauri-apps/plugin-os";
 import { MicrophoneSelector } from "../MicrophoneSelector";
+import { AgentCommandSettings } from "../AgentCommandSettings";
 import { MicrophonePriority } from "../MicrophonePriority";
 import { ChannelSelector } from "../ChannelSelector";
 import { ShortcutInput } from "../ShortcutInput";
@@ -38,6 +39,9 @@ export const GeneralSettings: React.FC = () => {
         {speaksChinese && (
           <ChineseScriptSetting descriptionMode="tooltip" grouped={true} />
         )}
+      </SettingsGroup>
+      <SettingsGroup title={t("settings.agentCommand.title")}>
+        <AgentCommandSettings />
       </SettingsGroup>
       <ModelSettingsCard />
       <SettingsGroup title={t("settings.sound.title")}>

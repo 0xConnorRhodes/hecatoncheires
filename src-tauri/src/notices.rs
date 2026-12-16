@@ -51,6 +51,8 @@ pub enum NoticeCode {
     PostProcessFailed,
     FileTranscriptionFailed,
     FilePostProcessFailed,
+    AgentCommandNotConfigured,
+    AgentCommandFailed,
 }
 
 impl NoticeCode {
@@ -65,6 +67,8 @@ impl NoticeCode {
             | Self::RecordingFailed
             | Self::ModelLoadFailed
             | Self::NoModelSelected
+            | Self::AgentCommandNotConfigured
+            | Self::AgentCommandFailed
             | Self::FileTranscriptionFailed => NoticeLevel::Error,
             Self::PostProcessFailed | Self::FilePostProcessFailed => NoticeLevel::Warning,
         }
@@ -85,6 +89,10 @@ impl NoticeCode {
             Self::PostProcessFailed => &strings.post_process_failed_title,
             Self::FileTranscriptionFailed => &strings.file_transcription_failed_title,
             Self::FilePostProcessFailed => &strings.file_post_process_failed_title,
+            Self::AgentCommandNotConfigured => {
+                &strings.agent_command_not_configured_title
+            }
+            Self::AgentCommandFailed => &strings.agent_command_failed_title,
         }
     }
 }

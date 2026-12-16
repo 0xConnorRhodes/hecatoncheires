@@ -6,6 +6,8 @@ pub mod transcription;
 use crate::settings::{
     get_settings, update_checks_forced_disabled, write_settings, AppSettings, LogLevel,
 };
+use serde::{Deserialize, Serialize};
+use specta::Type;
 use crate::utils::cancel_current_operation;
 use tauri::{AppHandle, Manager};
 use tauri_plugin_opener::OpenerExt;
@@ -118,6 +120,40 @@ pub fn open_app_data_dir(app: AppHandle) -> Result<(), String> {
         .map_err(|e| format!("Failed to open app data directory: {}", e))?;
 
     Ok(())
+}
+
+/// The agent command endpoint settings, read from and written to
+/// the private declared config (config-private.toml).
+#[derive(Serialize, Deserialize, Type)]
+pub struct AgentCommandConfig {
+    pub endpoint_url: String,
+    pub auth_token: String,
+}
+
+#[specta::specta]
+#[tauri::command]
+pub fn get_agent_command_config(app: AppHandle) -> Result<AgentCommandConfig, String> {
+    let dir = crate::settings::declared_config_dir(&app);
+    let private = crate::declared_config::load_private(&dir)?.unwrap_or_default();
+    Ok(AgentCommandConfig {
+        endpoint_url: private.agent.endpoint_url.unwrap_or_default(),
+        auth_token: private.agent.auth_token.clone().unwrap_or_default(),
+    })
+}
+
+#[specta::specta]
+#[tauri::command]
+pub fn set_agent_command_config(
+    app: AppHandle,
+    config: AgentCommandConfig,
+) -> Result<(), String> {
+    let dir = crate::settings::declared_config_dir(&app);
+    let mut private = crate::declared_config::load_private(&dir)?.unwrap_or_default();
+    private.agent.endpoint_url =
+        Some(config.endpoint_url).filter(|v| !v.trim().is_empty());
+    private.agent.auth_token =
+        Some(config.auth_token).filter(|v| !v.trim().is_empty());
+    crate::declared_config::write_private(&dir, &private)
 }
 
 /// Check if Apple Intelligence is available on this device.

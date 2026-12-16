@@ -1009,6 +1009,26 @@ pub fn get_default_settings() -> AppSettings {
             current_binding: default_post_process_shortcut.to_string(),
         },
     );
+    #[cfg(target_os = "windows")]
+    let default_agent_command_shortcut = "ctrl+shift+a";
+    #[cfg(target_os = "macos")]
+    let default_agent_command_shortcut = "option+shift+a";
+    #[cfg(target_os = "linux")]
+    let default_agent_command_shortcut = "ctrl+shift+a";
+    #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
+    let default_agent_command_shortcut = "alt+shift+a";
+
+    bindings.insert(
+        "agent_command".to_string(),
+        ShortcutBinding {
+            id: "agent_command".to_string(),
+            name: "Agent Command".to_string(),
+            description: "Sends your speech to the configured agent endpoint instead of typing it."
+                .to_string(),
+            default_binding: default_agent_command_shortcut.to_string(),
+            current_binding: default_agent_command_shortcut.to_string(),
+        },
+    );
     bindings.insert(
         "cancel".to_string(),
         ShortcutBinding {

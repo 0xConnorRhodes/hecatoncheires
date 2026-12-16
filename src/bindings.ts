@@ -598,6 +598,22 @@ async getAppSettings() : Promise<Result<AppSettings, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async getAgentCommandConfig() : Promise<Result<AgentCommandConfig, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_agent_command_config") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async setAgentCommandConfig(config: AgentCommandConfig) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_agent_command_config", { config }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async getDefaultSettings() : Promise<Result<AppSettings, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("get_default_settings") };
@@ -1193,6 +1209,7 @@ word_replacements?: ReplacementRule[];
  */
 media_auto_pause?: boolean }
 export type ReplacementRule = { correct: string; variants: string[] }
+export type AgentCommandConfig = { endpoint_url: string; auth_token: string }
 export type AudioDevice = { index: string; name: string; is_default: boolean }
 export type AutoSubmitKey = "enter" | "ctrl_enter" | "cmd_enter"
 export type AutoUnavailableReason = 
@@ -1243,7 +1260,14 @@ language: string | null;
 /**
  * How that language was chosen; `None` before it was recorded.
  */
-language_source: LanguageSource | null }
+language_source: LanguageSource | null; 
+/**
+ * True when this entry was recorded as an agent voice command:
+ * its text was sent to the agent endpoint instead of typed. The
+ * column stores the agent command source marker, or NULL for a
+ * regular entry.
+ */
+agent_command: boolean }
 export type HistoryUpdatePayload = { action: "added"; entry: HistoryEntry } | { action: "updated"; entry: HistoryEntry } | { action: "deleted"; id: number } | { action: "toggled"; id: number }
 /**
  * Result of changing keyboard implementation
@@ -1379,7 +1403,7 @@ export type NoticesChanged = {
 /**
  * Every active notice, newest first.
  */
-notices: Notice[]; 
+notices: Notice[] | "AgentCommandNotConfigured" | "AgentCommandFailed"; 
 /**
  * `None` when a notice was cleared.
  */
