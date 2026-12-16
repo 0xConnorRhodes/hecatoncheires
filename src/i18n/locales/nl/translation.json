@@ -463,6 +463,15 @@
       "volume": {
         "title": "Volume",
         "description": "Pas het volume van de geluidsfeedback aan"
+      },
+      "microphonePriority": {
+        "title": "Microphone Priority",
+        "description": "Device name patterns in priority order. At the start of every recording, the first pattern matching a connected microphone wins; if none match, the system default is used. Applies while the microphone selector above is set to Default.",
+        "placeholder": "Name pattern...",
+        "add": "Add",
+        "remove": "Remove {{pattern}}",
+        "moveUp": "Move {{pattern}} up",
+        "moveDown": "Move {{pattern}} down"
       }
     },
     "advanced": {
@@ -718,7 +727,8 @@
       "showMore": "Meer tonen",
       "showLess": "Minder tonen",
       "dropTitle": "Loslaten om te transcriberen",
-      "dropDescription": "Het verschijnt in de geschiedenis."
+      "dropDescription": "Het verschijnt in de geschiedenis.",
+      "agentCommand": "Agent command"
     },
     "debug": {
       "title": "Probleemoplossing",
@@ -900,6 +910,20 @@
           "details": "Handy's lokale spraak-naar-tekst is gebouwd op transcribe.cpp en ggml. Met dank aan het geweldige werk van Georgi Gerganov en alle bijdragers."
         }
       }
+    },
+    "agentCommand": {
+      "title": "Agent Command",
+      "endpoint": {
+        "title": "Agent Endpoint URL",
+        "description": "Where agent voice commands are sent as an HTTP POST of JSON. Stored in the private config file, not the app settings.",
+        "placeholder": "https://example.invalid/agent-command"
+      },
+      "token": {
+        "title": "Agent Auth Token",
+        "description": "Bearer token sent with agent commands, when the endpoint needs one. Stored in the private config file.",
+        "placeholder": "Optional"
+      },
+      "save": "Save"
     }
   },
   "footer": {
@@ -959,7 +983,11 @@
     "filePostProcessFailedTitle": "Getranscribeerd zonder naverwerking",
     "filePostProcessFailed": "De naverwerking is niet voltooid, dus de transcriptie is ongewijzigd opgeslagen.",
     "fileTranscriptionFailedTitle": "Transcriptie van bestand mislukt",
-    "transcriptionFailedTitle": "Transcriptie mislukt"
+    "transcriptionFailedTitle": "Transcriptie mislukt",
+    "agentCommandNotConfiguredTitle": "No Agent Endpoint Set",
+    "agentCommandNotConfigured": "Set an agent endpoint URL in Settings > Agent Command. The transcript was saved to history.",
+    "agentCommandFailedTitle": "Agent Command Failed",
+    "agentCommandFailed": "The agent endpoint could not be reached or refused the command. The transcript was saved to history."
   },
   "notices": {
     "errorOne": "{{n}} fout",

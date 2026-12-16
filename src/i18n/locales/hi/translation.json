@@ -463,6 +463,15 @@
       "volume": {
         "title": "वॉल्यूम",
         "description": "ऑडियो फ़ीडबैक साउंड का वॉल्यूम सेट करें"
+      },
+      "microphonePriority": {
+        "title": "Microphone Priority",
+        "description": "Device name patterns in priority order. At the start of every recording, the first pattern matching a connected microphone wins; if none match, the system default is used. Applies while the microphone selector above is set to Default.",
+        "placeholder": "Name pattern...",
+        "add": "Add",
+        "remove": "Remove {{pattern}}",
+        "moveUp": "Move {{pattern}} up",
+        "moveDown": "Move {{pattern}} down"
       }
     },
     "advanced": {
@@ -718,7 +727,8 @@
       "showMore": "और दिखाएँ",
       "showLess": "कम दिखाएँ",
       "dropTitle": "ट्रांसक्राइब करने के लिए छोड़ें",
-      "dropDescription": "यह इतिहास में दिखाई देगा।"
+      "dropDescription": "यह इतिहास में दिखाई देगा।",
+      "agentCommand": "Agent command"
     },
     "debug": {
       "title": "डिबग",
@@ -900,6 +910,20 @@
           "details": "Handy का लोकल स्पीच-टू-टेक्स्ट transcribe.cpp और ggml पर आधारित है. Georgi Gerganov और योगदान देने वालों के शानदार काम के लिए धन्यवाद."
         }
       }
+    },
+    "agentCommand": {
+      "title": "Agent Command",
+      "endpoint": {
+        "title": "Agent Endpoint URL",
+        "description": "Where agent voice commands are sent as an HTTP POST of JSON. Stored in the private config file, not the app settings.",
+        "placeholder": "https://example.invalid/agent-command"
+      },
+      "token": {
+        "title": "Agent Auth Token",
+        "description": "Bearer token sent with agent commands, when the endpoint needs one. Stored in the private config file.",
+        "placeholder": "Optional"
+      },
+      "save": "Save"
     }
   },
   "footer": {
@@ -959,7 +983,11 @@
     "filePostProcessFailedTitle": "पोस्ट प्रोसेस के बिना ट्रांसक्राइब किया गया",
     "filePostProcessFailed": "पोस्ट प्रोसेस पूरा नहीं हुआ, इसलिए ट्रांसक्रिप्ट जैसा था वैसा ही सहेजा गया।",
     "fileTranscriptionFailedTitle": "फ़ाइल का ट्रांसक्रिप्शन नहीं हो सका",
-    "transcriptionFailedTitle": "ट्रांसक्रिप्शन नहीं हो सका"
+    "transcriptionFailedTitle": "ट्रांसक्रिप्शन नहीं हो सका",
+    "agentCommandNotConfiguredTitle": "No Agent Endpoint Set",
+    "agentCommandNotConfigured": "Set an agent endpoint URL in Settings > Agent Command. The transcript was saved to history.",
+    "agentCommandFailedTitle": "Agent Command Failed",
+    "agentCommandFailed": "The agent endpoint could not be reached or refused the command. The transcript was saved to history."
   },
   "notices": {
     "errorOne": "{{n}} त्रुटि",

@@ -463,6 +463,15 @@
       "volume": {
         "title": "Głośność",
         "description": "Dostosuj głośność dźwięków informacyjnych"
+      },
+      "microphonePriority": {
+        "title": "Microphone Priority",
+        "description": "Device name patterns in priority order. At the start of every recording, the first pattern matching a connected microphone wins; if none match, the system default is used. Applies while the microphone selector above is set to Default.",
+        "placeholder": "Name pattern...",
+        "add": "Add",
+        "remove": "Remove {{pattern}}",
+        "moveUp": "Move {{pattern}} up",
+        "moveDown": "Move {{pattern}} down"
       }
     },
     "advanced": {
@@ -718,7 +727,8 @@
       "showMore": "Pokaż więcej",
       "showLess": "Pokaż mniej",
       "dropTitle": "Upuść, aby transkrybować",
-      "dropDescription": "Pojawi się w historii."
+      "dropDescription": "Pojawi się w historii.",
+      "agentCommand": "Agent command"
     },
     "debug": {
       "title": "Debugowanie",
@@ -900,6 +910,20 @@
           "details": "Handy używa ggml do szybkiego, lokalnego przetwarzania mowy na tekst. Dzięki niesamowitej pracy Georgi Gerganova i współtwórców."
         }
       }
+    },
+    "agentCommand": {
+      "title": "Agent Command",
+      "endpoint": {
+        "title": "Agent Endpoint URL",
+        "description": "Where agent voice commands are sent as an HTTP POST of JSON. Stored in the private config file, not the app settings.",
+        "placeholder": "https://example.invalid/agent-command"
+      },
+      "token": {
+        "title": "Agent Auth Token",
+        "description": "Bearer token sent with agent commands, when the endpoint needs one. Stored in the private config file.",
+        "placeholder": "Optional"
+      },
+      "save": "Save"
     }
   },
   "footer": {
@@ -959,7 +983,11 @@
     "filePostProcessFailedTitle": "Przetranskrybowano bez postprocesu",
     "filePostProcessFailed": "Postproces nie został ukończony, więc transkrypcja została zapisana bez zmian.",
     "fileTranscriptionFailedTitle": "Transkrypcja pliku nie powiodła się",
-    "transcriptionFailedTitle": "Transkrypcja nie powiodła się"
+    "transcriptionFailedTitle": "Transkrypcja nie powiodła się",
+    "agentCommandNotConfiguredTitle": "No Agent Endpoint Set",
+    "agentCommandNotConfigured": "Set an agent endpoint URL in Settings > Agent Command. The transcript was saved to history.",
+    "agentCommandFailedTitle": "Agent Command Failed",
+    "agentCommandFailed": "The agent endpoint could not be reached or refused the command. The transcript was saved to history."
   },
   "notices": {
     "errorOne": "{{n}} błąd",

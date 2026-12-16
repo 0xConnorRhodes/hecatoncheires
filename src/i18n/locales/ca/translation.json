@@ -463,6 +463,15 @@
       "volume": {
         "title": "Volum",
         "description": "Ajusta el volum dels avisos sonors"
+      },
+      "microphonePriority": {
+        "title": "Microphone Priority",
+        "description": "Device name patterns in priority order. At the start of every recording, the first pattern matching a connected microphone wins; if none match, the system default is used. Applies while the microphone selector above is set to Default.",
+        "placeholder": "Name pattern...",
+        "add": "Add",
+        "remove": "Remove {{pattern}}",
+        "moveUp": "Move {{pattern}} up",
+        "moveDown": "Move {{pattern}} down"
       }
     },
     "advanced": {
@@ -718,7 +727,8 @@
       "showMore": "Mostra'n més",
       "showLess": "Mostra'n menys",
       "dropTitle": "Deixa anar per transcriure",
-      "dropDescription": "Apareixerà a l'historial."
+      "dropDescription": "Apareixerà a l'historial.",
+      "agentCommand": "Agent command"
     },
     "debug": {
       "title": "Depuració",
@@ -900,6 +910,20 @@
           "details": "La transcripció local de veu a text del Handy es basa en el transcribe.cpp i el ggml. Gràcies a la gran feina de Georgi Gerganov i dels col·laboradors."
         }
       }
+    },
+    "agentCommand": {
+      "title": "Agent Command",
+      "endpoint": {
+        "title": "Agent Endpoint URL",
+        "description": "Where agent voice commands are sent as an HTTP POST of JSON. Stored in the private config file, not the app settings.",
+        "placeholder": "https://example.invalid/agent-command"
+      },
+      "token": {
+        "title": "Agent Auth Token",
+        "description": "Bearer token sent with agent commands, when the endpoint needs one. Stored in the private config file.",
+        "placeholder": "Optional"
+      },
+      "save": "Save"
     }
   },
   "footer": {
@@ -959,7 +983,11 @@
     "filePostProcessFailedTitle": "Transcrit sense postprocessament",
     "filePostProcessFailed": "El postprocessament no ha acabat, així que la transcripció s'ha desat tal qual.",
     "fileTranscriptionFailedTitle": "La transcripció del fitxer ha fallat",
-    "transcriptionFailedTitle": "La transcripció ha fallat"
+    "transcriptionFailedTitle": "La transcripció ha fallat",
+    "agentCommandNotConfiguredTitle": "No Agent Endpoint Set",
+    "agentCommandNotConfigured": "Set an agent endpoint URL in Settings > Agent Command. The transcript was saved to history.",
+    "agentCommandFailedTitle": "Agent Command Failed",
+    "agentCommandFailed": "The agent endpoint could not be reached or refused the command. The transcript was saved to history."
   },
   "notices": {
     "errorOne": "{{n}} error",
